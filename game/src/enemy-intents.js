@@ -90,7 +90,7 @@
     }
     if (it.k === 'defend') return '🛡 ' + it.block;
     if (it.k === 'buff') return '⬆ STR +' + it.str;
-    if (it.k === 'debuff') return '⬇ ' + [it.weak ? 'Weak' : '', it.exposed ? 'Exposed' : ''].filter(Boolean).join(' + ');
+    if (it.k === 'debuff') return '⬇ ' + [it.weak ? 'Weak ' + it.weak : '', it.exposed ? 'Exposed ' + it.exposed : ''].filter(Boolean).join(' + ');
     if (it.k === 'charge') return '⚠ CHARGING';
     if (it.k === 'summon') return '✦ SUMMON';
     return '';

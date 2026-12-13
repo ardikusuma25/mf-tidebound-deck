@@ -46,7 +46,14 @@
     TB.drawBackdrop(ctx, time);
     TB.drawHud(ctx);
     TB.label(ctx, R.kind === 'elite' ? '💀 ELITE SLAIN!' : '⚔ VICTORY!', 640, 122, 44, '#ffd166', 'center', 900);
-    TB.label(ctx, 'Spoils: +' + R.gold + ' gold' + (R.relic ? '  ·  Relic: ' + TB.RELICS[R.relic].glyph + ' ' + TB.RELICS[R.relic].name + ' — ' + TB.RELICS[R.relic].text : ''), 640, 166, 20, '#eaf4fb', 'center', 700);
+    const spoils = 'Spoils: +' + R.gold + ' gold' + (R.relic ? '  ·  Relic: ' + TB.RELICS[R.relic].glyph + ' ' + TB.RELICS[R.relic].name + ' — ' + TB.RELICS[R.relic].text : '');
+    let spoilsSize = 20;
+    ctx.font = '700 ' + spoilsSize + 'px "Segoe UI", system-ui, sans-serif';
+    while (ctx.measureText(spoils).width > 1220 && spoilsSize > 13) {
+      spoilsSize -= 1;
+      ctx.font = '700 ' + spoilsSize + 'px "Segoe UI", system-ui, sans-serif';
+    }
+    TB.label(ctx, spoils, 640, 166, spoilsSize, '#eaf4fb', 'center', 700);
     TB.label(ctx, 'Draft 1 card for your deck — or SKIP to keep it lean', 640, 204, 22, '#7fe3ff', 'center', 800);
     R.choices.forEach((id, i) => {
       const x = 250 + i * 280, y = 238;
@@ -103,7 +110,7 @@
       TB.wrap(ctx, S.rest.text, 540, 24, 700).forEach((ln, i) => TB.label(ctx, ln, 640, 330 + i * 32, 24, '#eaf4fb', 'center', 700));
       TB.drawButton(ctx, 490, 470, 300, 68, 'SAIL ON ▸', { size: 26, color: '#b3540e', edge: '#ffd166', action: 'leave' });
     } else {
-      const healAmt = Math.round(S.maxhp * 0.3 * (TB.hasRelic('harbor-bell') ? 1.5 : 1));
+      const healAmt = TB.restHealAmount();
       panel(ctx, 215, 260, 390, 240);
       TB.label(ctx, '🛌 REST', 410, 318, 32, '#ffffff', 'center', 900);
       TB.label(ctx, 'Heal ' + healAmt + ' HP', 410, 368, 26, '#3fe0a0', 'center', 900);
@@ -176,15 +183,25 @@
     TB.label(ctx, titles[S.overlay] + ' — ' + S.deck.length + ' cards', 640, 52, 32, '#ffd166', 'center', 900);
     const sorted = S.deck.map((inst, i) => ({ inst: inst, i: i }))
       .sort((a, b) => TB.defOf(a.inst).cost - TB.defOf(b.inst).cost || TB.displayName(a.inst).localeCompare(TB.displayName(b.inst)));
-    const cols = 8, cw = 142, ch = 198;
-    sorted.slice(0, 24).forEach((entry, n) => {
+    const cols = 8, cw = 142, ch = 198, perPage = 24;
+    const pages = Math.max(1, Math.ceil(sorted.length / perPage));
+    const page = Math.min(Math.max(0, S.overlayPage || 0), pages - 1);
+    sorted.slice(page * perPage, page * perPage + perPage).forEach((entry, n) => {
       const x = 78 + (n % cols) * (cw + 6);
       const y = 92 + Math.floor(n / cols) * (ch + 14);
       const unusable = S.overlay === 'upgrade' && entry.inst.up;
       TB.drawCard(ctx, x, y, cw, ch, entry.inst, { dim: unusable });
       if (S.overlay !== 'deck' && !unusable) TB.hit(x, y, cw, ch, 'overlay-card', entry.i);
     });
-    if (sorted.length > 24) TB.label(ctx, '+ ' + (sorted.length - 24) + ' more cards', 640, 742, 18, '#cfe8f5', 'center', 700);
+    if (pages > 1) {
+      TB.drawButton(ctx, 430, 728, 130, 48, '◀ PREV', {
+        size: 18, color: page > 0 ? '#14608c' : '#26313d', action: page > 0 ? 'overlay-prev' : null,
+      });
+      TB.label(ctx, 'Page ' + (page + 1) + ' / ' + pages, 640, 753, 18, '#cfe8f5', 'center', 800);
+      TB.drawButton(ctx, 720, 728, 130, 48, 'NEXT ▶', {
+        size: 18, color: page < pages - 1 ? '#14608c' : '#26313d', action: page < pages - 1 ? 'overlay-next' : null,
+      });
+    }
     TB.drawButton(ctx, 1090, 24, 150, 52, '✕ CLOSE', { size: 20, action: 'close-overlay' });
   }
 

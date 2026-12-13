@@ -55,7 +55,7 @@
   function drawCard(ctx, x, y, w, h, inst, opts) {
     opts = opts || {};
     const S = TB.S, def = TB.defOf(inst), arch = ARCH[def.arch];
-    const boosted = TB.isBoosted(inst, S.combat);
+    const boosted = S.screen === 'combat' && TB.isBoosted(inst, S.combat);
     ctx.save();
     if (opts.dim) ctx.globalAlpha = 0.55;
     // body
@@ -81,7 +81,7 @@
     ctx.lineWidth = 3; ctx.strokeStyle = '#8a5a00'; ctx.stroke();
     label(ctx, String(def.cost), x + 24, y + 25, 24, '#3a2400', 'center', 900);
     // art window: archetype scene + big glyph
-    const ay = y + 56, ah = h * 0.34;
+    const ay = y + 52, ah = h * 0.30;
     rr(ctx, x + 10, ay, w - 20, ah, 10);
     const ag = ctx.createLinearGradient(x, ay, x, ay + ah);
     ag.addColorStop(0, def.arch === 'lantern' ? '#7a4a12' : def.arch === 'reef' ? '#14604c' : '#14608c');
@@ -111,13 +111,13 @@
       label(ctx, TB.tideArrow(def.tide) + ' ' + def.tide.toUpperCase(), tx, ty + 1, 14, boosted ? '#3a2400' : '#cfe8f5', 'center', 900);
     }
     // type + rarity line
-    const typeY = ay + ah + 16;
+    const typeY = ay + ah + 15;
     label(ctx, arch.name + ' ' + def.type.toUpperCase(), x + 12, typeY, 13, arch.edge, 'left', 800);
     ctx.beginPath(); ctx.arc(x + w - 18, typeY, 7, 0, Math.PI * 2);
     ctx.fillStyle = RARITY[def.rarity]; ctx.fill();
     // rules text with boosted numbers in gold
     const segments = TB.cardTextSegments(inst, S);
-    drawSegments(ctx, segments, x + 12, typeY + 24, w - 24, 16, 20);
+    drawSegments(ctx, segments, x + 12, typeY + 22, w - 24, h < 230 ? 15 : 16, h < 230 ? 19 : 20);
     ctx.restore();
   }
 

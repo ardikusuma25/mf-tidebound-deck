@@ -72,6 +72,13 @@
     };
   }
 
+  // Upgrades that add an effect the base text never mentions get their own
+  // face text, so the card never hides (or understates) what it does.
+  CARDS['king-tide'].textUp = 'Power: your tide bonuses deal +5 more.';
+  CARDS['second-wind'].textUp = 'Gain 2 Energy. Draw 1 card. Exhaust.';
+  CARDS['keeper-stance'].textUp = 'Power: gain 1 Strength and 3 Block at the start of your turn.';
+  CARDS['storm-lantern'].textUp = 'Power: gain 1 Energy and draw 1 card at the start of your turn.';
+
   const POOL = ROWS.filter(r => r[5] !== 'starter').map(r => r[0]);
   const STARTER_DECK = ['strike', 'strike', 'strike', 'strike', 'guard', 'guard', 'guard', 'guard', 'first-light', 'riptide'];
 

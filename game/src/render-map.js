@@ -70,7 +70,6 @@
         if (S.nodeId === node.id) {
           TB.label(ctx, '🏮 YOU', p.x, p.y - r - 16, 16, '#ffd166', 'center', 900);
         }
-        if (isBoss) TB.label(ctx, 'MONSOON LEVIATHAN', p.x + 150, p.y, 19, '#4dd8ff', 'left', 900);
         if (canSail) TB.hit(p.x - r - 8, p.y - r - 8, (r + 8) * 2, (r + 8) * 2, 'node', node.id);
       }
     }

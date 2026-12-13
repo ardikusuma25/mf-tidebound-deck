@@ -19,8 +19,11 @@
 
   function params() {
     const q = new URLSearchParams(window.location.search);
+    const raw = q.get('seed');
+    const parsed = raw === null ? 7 : parseInt(raw, 10);
     return {
-      seed: parseInt(q.get('seed') || '7', 10) || 7,
+      // ?seed=0 is a real seed; negatives wrap into range; junk falls back to 7.
+      seed: Number.isFinite(parsed) ? ((parsed % 1000000) + 1000000) % 1000000 : 7,
       shot: q.get('shot'),
       selftest: q.get('selftest'),
     };
@@ -71,10 +74,11 @@
     TB.playCard(handIdx, S.targetIdx, posOf);
   }
 
+  let lastEndTurnAt = 0;
   function handleAction(action, data) {
     const S = TB.S;
     TB.unlockAudio();
-    if (S.overlay && action !== 'close-overlay' && action !== 'overlay-card' && action !== 'deck') return;
+    if (S.overlay && ['close-overlay', 'overlay-card', 'overlay-prev', 'overlay-next'].indexOf(action) < 0) return;
     switch (action) {
       case 'start': S.screen = 'map'; TB.sfx('click'); break;
       case 'node': {
@@ -87,18 +91,26 @@
         if (S.selected >= 0) { S.targetIdx = data; S.message = ''; TB.playCard(S.selected, data, posOf); }
         else S.targetIdx = data;
         break;
-      case 'endturn': S.message = ''; TB.endTurn(posOf); break;
+      case 'endturn': {
+        // A double-click must not skip a whole extra turn (and its damage).
+        const now = performance.now();
+        if (now - lastEndTurnAt < 350) break;
+        lastEndTurnAt = now;
+        S.message = ''; TB.endTurn(posOf); break;
+      }
       case 'reward': TB.takeRewardCard(data); break;
       case 'skip': TB.takeRewardCard(-1); break;
-      case 'shopcard': if (!TB.buyShopCard(data)) S.message = 'Not enough gold!'; break;
-      case 'shoprelic': if (!TB.buyShopRelic()) S.message = 'Not enough gold!'; break;
-      case 'remove-open': S.overlay = 'remove'; break;
+      case 'shopcard': S.message = TB.buyShopCard(data) ? '' : 'Not enough gold!'; break;
+      case 'shoprelic': S.message = TB.buyShopRelic() ? '' : 'Not enough gold!'; break;
+      case 'remove-open': S.overlay = 'remove'; S.overlayPage = 0; break;
       case 'rest-heal': TB.restHeal(); break;
-      case 'rest-upgrade': S.overlay = 'upgrade'; break;
+      case 'rest-upgrade': S.overlay = 'upgrade'; S.overlayPage = 0; break;
       case 'event': TB.chooseEvent(data); break;
-      case 'leave': S.screen = 'map'; TB.sfx('click'); break;
-      case 'deck': S.overlay = S.overlay === 'deck' ? null : 'deck'; break;
+      case 'leave': S.screen = 'map'; S.message = ''; TB.sfx('click'); break;
+      case 'deck': S.overlay = S.overlay === 'deck' ? null : 'deck'; S.overlayPage = 0; break;
       case 'close-overlay': S.overlay = null; break;
+      case 'overlay-prev': S.overlayPage = Math.max(0, (S.overlayPage || 0) - 1); break;
+      case 'overlay-next': S.overlayPage = (S.overlayPage || 0) + 1; break;
       case 'overlay-card':
         if (S.overlay === 'upgrade') TB.upgradeCardAt(data);
         else if (S.overlay === 'remove') { if (!TB.removeCardAt(data)) S.message = 'Not enough gold!'; }
@@ -147,11 +159,17 @@
   });
 
   document.addEventListener('keydown', ev => {
+    if (ev.repeat) return; // holding a key is one press, not a drumroll
     const S = TB.S;
     TB.unlockAudio();
     if (ev.key === 'm' || ev.key === 'M') { S.muted = !S.muted; return; }
     if (ev.key === 'Escape') { S.overlay = null; S.selected = -1; return; }
-    if (S.overlay) return;
+    if (S.overlay) {
+      if ((ev.key === 'd' || ev.key === 'D') && S.overlay === 'deck') S.overlay = null;
+      if (ev.key === 'ArrowRight' || ev.key === 'PageDown') S.overlayPage = (S.overlayPage || 0) + 1;
+      if (ev.key === 'ArrowLeft' || ev.key === 'PageUp') S.overlayPage = Math.max(0, (S.overlayPage || 0) - 1);
+      return;
+    }
     if (S.screen === 'title' && (ev.key === 'Enter' || ev.key === ' ')) { handleAction('start'); return; }
     if (S.screen === 'end' && ev.key === 'Enter') { handleAction('newrun'); return; }
     if (ev.key === 'd' || ev.key === 'D') { handleAction('deck'); return; }

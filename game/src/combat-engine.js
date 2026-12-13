@@ -74,6 +74,7 @@
 
   function startPlayerTurn(first) {
     const S = TB.S, C = S.combat;
+    C.enemies = C.enemies.filter(e => e.hp > 0); // corpses leave the field
     C.turn++;
     S.stats.turns++;
     C.tide = TB.tideOfTurn(C.turn);
@@ -148,13 +149,9 @@
     if (fx.str) C.player.str += fx.str;
     if (fx.heal) TB.heal(fx.heal);
     if (fx.energy) C.energy += fx.energy;
-    if (fx.soakedAll) for (const e of C.enemies) if (e.hp > 0) e.soaked += fx.soakedAll;
-    if (fx.emberAll) for (const e of C.enemies) if (e.hp > 0) e.ember += fx.emberAll;
-    if (fx.weakAll) for (const e of C.enemies) if (e.hp > 0) e.weak += fx.weakAll;
+    // Damage first, then the statuses this card applies: the printed number
+    // is what lands, and a fresh Soaked boosts the NEXT hit, not its own.
     for (const e of targets) {
-      if (fx.soaked) e.soaked += fx.soaked;
-      if (fx.weak) e.weak += fx.weak;
-      if (fx.ember) e.ember += fx.ember;
       if (fx.dmg) {
         const hits = fx.hits || 1;
         for (let h = 0; h < hits; h++) {
@@ -165,6 +162,14 @@
         TB.sfx(fx.dmg * hits >= 16 ? 'bigHit' : 'hit');
       }
     }
+    for (const e of targets) {
+      if (fx.soaked) e.soaked += fx.soaked;
+      if (fx.weak) e.weak += fx.weak;
+      if (fx.ember) e.ember += fx.ember;
+    }
+    if (fx.soakedAll) for (const e of C.enemies) if (e.hp > 0) e.soaked += fx.soakedAll;
+    if (fx.emberAll) for (const e of C.enemies) if (e.hp > 0) e.ember += fx.emberAll;
+    if (fx.weakAll) for (const e of C.enemies) if (e.hp > 0) e.weak += fx.weakAll;
     if (fx.drawIfSoaked && target && target !== 'all' && target.soaked > 0) drawCards(fx.drawIfSoaked);
     if (fx.draw) drawCards(fx.draw);
     if (fx.pow) C.powers.push({ pow: fx.pow });
@@ -219,6 +224,11 @@
         e.intent.lockedDmg = TB.intentDamage(e, S);
       }
     }
+    // Keeper Weak/Exposed tick NOW: they were live for this player turn and
+    // for the intent numbers just locked. A debuff landing in the enemy
+    // phase below therefore stays live for the whole next turn.
+    if (C.player.weak > 0) C.player.weak--;
+    if (C.player.exposed > 0) C.player.exposed--;
     // Ember burns before enemies move.
     for (const e of C.enemies) {
       if (e.hp > 0 && e.ember > 0) {
@@ -267,8 +277,6 @@
       if (e.soaked > 0) e.soaked--;
       if (e.weak > 0) e.weak--;
     }
-    if (C.player.weak > 0) C.player.weak--;
-    if (C.player.exposed > 0) C.player.exposed--;
     checkCombatEnd();
     if (!C.over) startPlayerTurn(false);
   }

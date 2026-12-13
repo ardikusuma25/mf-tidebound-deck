@@ -21,7 +21,7 @@
     const d = TB.defOf(inst);
     const fx = Object.assign({}, TB.baseFx(inst));
     if (fx.pow) fx.pow = Object.assign({}, fx.pow);
-    const combat = state ? state.combat : null;
+    const combat = state && state.screen === 'combat' ? state.combat : null;
     if (d.tideFx && combat && d.tide === combat.tide) {
       let extra = 0;
       if (state.relics.indexOf('tide-compass') >= 0) extra += 2;
@@ -39,20 +39,28 @@
     const d = TB.defOf(inst);
     const fx = effectiveFx(inst, state);
     const base = TB.baseFx(inst);
+    const inCombat = !!(state && state.screen === 'combat' && state.combat);
+    // The printed damage is the damage that lands: Strength and Weak on the
+    // keeper are folded in (Soaked/Block on the target still apply on top).
+    const dmgShown = v => v ? Math.max(0, Math.floor(
+      (v + (inCombat ? state.combat.player.str : 0)) *
+      (inCombat && state.combat.player.weak > 0 ? 0.75 : 1))) : 0;
     const values = {
-      d: fx.dmg || 0, h: fx.hits || 1, b: fx.block || (fx.pow && fx.pow.blockPerTurn) || 0, n: fx.draw || 0,
-      s: fx.soaked || fx.soakedAll || 0, w: fx.weak || 0,
+      d: dmgShown(fx.dmg), h: fx.hits || 1, b: fx.block || (fx.pow && fx.pow.blockPerTurn) || 0,
+      n: fx.draw || fx.drawIfSoaked || 0,
+      s: fx.soaked || fx.soakedAll || 0, w: fx.weak || fx.weakAll || 0,
       e: fx.ember || fx.emberAll || 0, c: fx.coral || (fx.pow && fx.pow.coralPerTurn) || 0,
       heal: fx.heal || 0,
     };
     const baseValues = {
-      d: base.dmg || 0, h: base.hits || 1, b: base.block || (base.pow && base.pow.blockPerTurn) || 0, n: base.draw || 0,
-      s: base.soaked || base.soakedAll || 0, w: base.weak || 0,
+      d: dmgShown(base.dmg), h: base.hits || 1, b: base.block || (base.pow && base.pow.blockPerTurn) || 0,
+      n: base.draw || base.drawIfSoaked || 0,
+      s: base.soaked || base.soakedAll || 0, w: base.weak || base.weakAll || 0,
       e: base.ember || base.emberAll || 0, c: base.coral || (base.pow && base.pow.coralPerTurn) || 0,
       heal: base.heal || 0,
     };
-    const boosted = isBoosted(inst, state ? state.combat : null);
-    const parts = d.text.split(/(\{[a-z]+\})/g);
+    const boosted = inCombat && isBoosted(inst, state.combat);
+    const parts = (inst.up && d.textUp ? d.textUp : d.text).split(/(\{[a-z]+\})/g);
     return parts.filter(p => p !== '').map(p => {
       const m = p.match(/^\{([a-z]+)\}$/);
       if (!m) return { text: p, hot: false };

@@ -8,8 +8,31 @@
   function enemyPositions(count) {
     if (count === 1) return [{ x: 905, y: 380 }];
     if (count === 2) return [{ x: 795, y: 380 }, { x: 1065, y: 380 }];
-    return [{ x: 690, y: 380 }, { x: 915, y: 360 }, { x: 1140, y: 380 }];
+    if (count === 3) return [{ x: 690, y: 380 }, { x: 915, y: 360 }, { x: 1140, y: 380 }];
+    // Summons plus fresh corpses can briefly exceed 3 bodies on the field;
+    // squeeze them in rather than reading a position that does not exist.
+    const out = [];
+    for (let i = 0; i < count; i++) out.push({ x: 640 + (540 * i) / Math.max(1, count - 1), y: 380 });
+    return out;
   }
+
+  // Transient message pill, sized to its text (shrinking the font if long).
+  function drawMessage(ctx, cx, y, maxW) {
+    const S = TB.S;
+    if (!S.message) return;
+    let size = 18;
+    ctx.font = '800 ' + size + 'px "Segoe UI", system-ui, sans-serif';
+    while (ctx.measureText(S.message).width > maxW - 36 && size > 12) {
+      size -= 1;
+      ctx.font = '800 ' + size + 'px "Segoe UI", system-ui, sans-serif';
+    }
+    const w = Math.min(maxW, ctx.measureText(S.message).width + 36);
+    TB.rr(ctx, cx - w / 2, y - 19, w, 38, 12);
+    ctx.fillStyle = 'rgba(4,18,30,0.92)'; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,209,102,0.65)'; ctx.stroke();
+    TB.label(ctx, S.message, cx, y + 1, size, '#ffd166', 'center', 800);
+  }
+  TB.drawMessage = drawMessage;
   TB.enemyPositions = enemyPositions;
   TB.heroPos = { x: 245, y: 390 };
 
@@ -331,6 +354,8 @@
       TB.hit(x, y, 40, 40, 'relic', id);
     });
     if (S.relics.length) TB.label(ctx, 'RELICS', 18, 132, 12, 'rgba(255,179,92,0.9)', 'left', 800);
+    // Shop/relic feedback must be visible outside combat too.
+    if (S.screen !== 'combat') drawMessage(ctx, 640, 32, 760);
   }
 
   function drawTideMeter(ctx) {
@@ -369,7 +394,7 @@
     if (C.player.str > 0) pChips.push({ text: '⬆ STR ' + C.player.str, color: '#ffd166' });
     if (C.player.weak > 0) pChips.push({ text: 'Weak ' + C.player.weak, color: '#c9a7ff' });
     if (C.player.exposed > 0) pChips.push({ text: 'Exposed ' + C.player.exposed, color: '#ff8fa3' });
-    statusChips(ctx, pChips, hero.x, hero.y + 174);
+    statusChips(ctx, pChips, hero.x, hero.y + 166);
     if (C.powers.length) {
       TB.label(ctx, '✦ POWERS: ' + C.powers.length, 116, 562, 16, '#ffb35c', 'center', 800);
     }
@@ -402,15 +427,11 @@
       if (e.ember > 0) chips.push({ text: '🔥 Ember ' + e.ember, color: '#ffb35c' });
       if (e.weak > 0) chips.push({ text: 'Weak ' + e.weak, color: '#c9a7ff' });
       if (e.str > 0) chips.push({ text: '⬆ STR ' + e.str, color: '#ffd166' });
-      statusChips(ctx, chips, pos.x, pos.y + 184);
+      statusChips(ctx, chips, pos.x, pos.y + 172);
       TB.hit(pos.x - 100 * scale, pos.y - 130 * scale, 200 * scale, 260 * scale, 'enemy', i);
     });
 
-    if (S.message) {
-      TB.rr(ctx, 225, 150, 510, 38, 12);
-      ctx.fillStyle = 'rgba(4,18,30,0.88)'; ctx.fill();
-      TB.label(ctx, S.message, 480, 170, 18, '#ffd166', 'center', 800);
-    }
+    drawMessage(ctx, 480, 170, 660);
 
     drawHandAndPiles(ctx, time);
   }
@@ -418,13 +439,16 @@
   function drawHandAndPiles(ctx, time) {
     const S = TB.S, C = S.combat;
     // energy orbs + count
-    for (let i = 0; i < Math.max(C.maxEnergy, C.energy); i++) {
+    for (let i = 0; i < C.maxEnergy; i++) {
       const x = 52 + i * 52, y = 618;
       ctx.beginPath(); ctx.arc(x, y, 24, 0, Math.PI * 2);
       ctx.fillStyle = i < C.energy ? '#ffd166' : 'rgba(20,40,60,0.9)';
       ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = i < C.energy ? '#fff3c4' : '#3a5a74'; ctx.stroke();
       if (i < C.energy) TB.label(ctx, '⚡', x, y + 1, 22, '#3a2400', 'center', 900);
+    }
+    if (C.energy > C.maxEnergy) {
+      TB.label(ctx, '+' + (C.energy - C.maxEnergy), 52 + C.maxEnergy * 52, 618, 24, '#ffd166', 'center', 900);
     }
     TB.label(ctx, 'ENERGY ' + C.energy + '/' + C.maxEnergy, 52, 662, 22, '#ffd166', 'left', 900);
     // piles
@@ -446,7 +470,7 @@
       const def = TB.defOf(inst);
       const hover = S.hoverCard === i;
       const x = startX + i * spacing;
-      const y = 800 - ch - 8 - (hover || S.selected === i ? 30 : 0) + Math.abs(i - (n - 1) / 2) * 4;
+      const y = 800 - ch - 20 - (hover || S.selected === i ? 30 : 0) + Math.abs(i - (n - 1) / 2) * 3;
       TB.drawCard(ctx, x, y, cw, ch, inst, {
         selected: S.selected === i,
         dim: def.cost > C.energy,

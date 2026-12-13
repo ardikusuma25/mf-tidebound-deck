@@ -49,6 +49,7 @@
     node.visited = true;
     S.nodeId = node.id;
     S.floor = node.floor + 1;
+    S.message = '';
     S.selected = -1;
     if (node.type === 'fight' || node.type === 'elite' || node.type === 'boss') {
       TB.startCombat(node.type);
@@ -71,7 +72,7 @@
     if (hasRelic('salt-coin')) gold = Math.round(gold * 1.4);
     S.gold += gold;
     S.stats.goldEarned += gold;
-    heal(5); // the lantern mends you a little after every fight
+    heal(8); // the lantern mends you a little after every fight
     if (hasRelic('gull-feather')) heal(4);
     const choices = [];
     while (choices.length < 3) {
@@ -83,6 +84,7 @@
       relic: kind === 'elite' ? randomRelic() : null, taken: false,
     };
     if (S.reward.relic) gainRelic(S.reward.relic);
+    S.message = '';
     S.screen = 'reward';
     TB.sfx('gold');
   }
@@ -90,6 +92,7 @@
   function takeRewardCard(index) {
     const S = TB.S;
     if (!S.reward || S.reward.taken) return;
+    if (index >= S.reward.choices.length) return;
     if (index >= 0) S.deck.push(TB.makeCard(S.reward.choices[index]));
     S.reward.taken = true;
     S.screen = 'map';
@@ -134,6 +137,7 @@
   // Card removal = deck thinning, as strong as adding a good card.
   function removeCardAt(deckIndex) {
     const S = TB.S;
+    if (!S.deck[deckIndex] || S.deck.length <= 5) return false; // keep a playable deck
     if (S.screen === 'shop') {
       if (S.gold < S.removeCost) return false;
       S.gold -= S.removeCost;
@@ -145,10 +149,18 @@
     return true;
   }
 
-  function restHeal() {
+  // One formula for the number the rest screen promises and the heal itself.
+  function restHealAmount() {
     const S = TB.S;
     let amount = Math.round(S.maxhp * 0.3);
     if (hasRelic('harbor-bell')) amount = Math.round(amount * 1.5);
+    return amount;
+  }
+
+  function restHeal() {
+    const S = TB.S;
+    if (!S.rest || S.rest.done) return;
+    const amount = restHealAmount();
     heal(amount);
     S.rest = { done: true, text: 'You rest by the lantern and heal ' + amount + ' HP.' };
     TB.sfx('relic');
@@ -156,7 +168,8 @@
 
   function upgradeCardAt(deckIndex) {
     const S = TB.S;
-    if (S.deck[deckIndex].up) return false;
+    if (!S.deck[deckIndex] || S.deck[deckIndex].up) return false;
+    if (S.screen === 'rest' && S.rest && S.rest.done) return false;
     S.deck[deckIndex].up = true;
     S.overlay = null;
     if (S.screen === 'rest') S.rest = { done: true, text: TB.displayName(S.deck[deckIndex]) + ' burns brighter now.' };
@@ -194,6 +207,7 @@
 
   function chooseEvent(i) {
     const S = TB.S;
+    if (!S.event) return;
     const choice = S.event.def.choices[i];
     if (!choice || S.event.outcome || !choice.can(S)) return;
     S.event.outcome = choice.apply(S);
@@ -220,6 +234,7 @@
   TB.buyShopRelic = buyShopRelic;
   TB.removeCardAt = removeCardAt;
   TB.restHeal = restHeal;
+  TB.restHealAmount = restHealAmount;
   TB.upgradeCardAt = upgradeCardAt;
   TB.openEvent = openEvent;
   TB.chooseEvent = chooseEvent;

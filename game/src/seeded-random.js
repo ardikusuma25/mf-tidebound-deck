@@ -5,7 +5,7 @@
 
   // makeRng(seed) returns a function rng() -> [0,1) with helpers attached.
   function makeRng(seed) {
-    let a = (seed >>> 0) || 1;
+    let a = (seed >>> 0) || 0x9e3779b9;
     function rng() {
       a |= 0; a = (a + 0x6D2B79F5) | 0;
       let t = Math.imul(a ^ (a >>> 15), 1 | a);

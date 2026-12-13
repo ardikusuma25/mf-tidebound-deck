@@ -44,7 +44,8 @@ synthesised with WebAudio.
   **Coral** thorns. **Lantern** draws, gains Energy and burns with
   **Ember**. Rarities, 0–3 costs, and **Exhaust / Retain / Innate**
   keywords; every card upgrades to a `+` version at rest sites.
-- **Draft or skip.** After each fight: gold plus a draft of 1 card from 3 —
+- **Draft or skip.** After each fight: gold, the lantern mends 8 HP, plus a
+  draft of 1 card from 3 —
   or **SKIP**, because a thin deck draws its best cards more often. Elites
   also grant a **relic** (12 passive rule-changers: +1 Energy, tide
   bonuses +2, keep half your Block, and more).

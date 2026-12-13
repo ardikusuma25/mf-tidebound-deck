@@ -3,8 +3,10 @@
   'use strict';
   const TB = window.TB;
   let ctx = null;
+  let unlocked = false; // never create a context before a user gesture
 
   function ensureCtx() {
+    if (!unlocked) return null;
     if (!ctx) {
       try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ctx = null; }
     }
@@ -55,5 +57,5 @@
   };
 
   TB.sfx = function (name) { if (SFX[name]) SFX[name](); };
-  TB.unlockAudio = ensureCtx;
+  TB.unlockAudio = function () { unlocked = true; return ensureCtx(); };
 })();

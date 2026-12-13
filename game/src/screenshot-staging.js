@@ -24,9 +24,16 @@
     C.drawPile = TB.S.deck.slice(0, 12);
     C.discard = TB.S.deck.slice(12, 19);
     C.exhaustPile = [TB.makeCard('oil-flask'), TB.makeCard('second-wind')];
+    // The staged deck is exactly the cards on the table: hand + piles.
+    TB.S.deck = C.hand.concat(C.drawPile, C.discard, C.exhaustPile);
   }
 
   function applyShot(name, seed) {
+    if (['cover', 'map', 'reward', 'boss'].indexOf(name) < 0) {
+      TB.newRun(seed); // unknown scene: a plain, unfrozen run at the title
+      TB.S.screen = 'title';
+      return TB.S;
+    }
     TB.newRun(seed);
     const S = TB.S;
     S.shotMode = true;
