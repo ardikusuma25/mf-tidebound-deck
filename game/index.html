@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TIDEBOUND — The Lantern Archipelago</title>
+<style>
+  html, body { margin: 0; padding: 0; background: #04121e; height: 100%; overflow: hidden; }
+  #stage { display: flex; align-items: center; justify-content: center; height: 100vh; }
+  canvas { display: block; box-shadow: 0 0 60px rgba(0,0,0,.7); cursor: pointer; }
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="game" width="1280" height="800"></canvas></div>
+<script src="src/seeded-random.js"></script>
+<script src="src/card-catalog.js"></script>
+<script src="src/relic-catalog.js"></script>
+<script src="src/enemy-intents.js"></script>
+<script src="src/tide-system.js"></script>
+<script src="src/island-map.js"></script>
+<script src="src/audio-synth.js"></script>
+<script src="src/world-state.js"></script>
+<script src="src/combat-engine.js"></script>
+<script src="src/render-cards.js"></script>
+<script src="src/render-combat.js"></script>
+<script src="src/render-map.js"></script>
+<script src="src/render-screens.js"></script>
+<script src="src/screenshot-staging.js"></script>
+<script src="src/main.js"></script>
+</body>
+</html>
