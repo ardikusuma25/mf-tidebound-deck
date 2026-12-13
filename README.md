@@ -37,7 +37,7 @@ synthesised with WebAudio.
 - **Combat.** Draw 5 cards, spend 3 Energy, hand cap 10. Block resets each
   turn. Draw, discard and exhaust piles are always counted on screen.
 - **Intents are honest.** Every enemy wears a huge badge — `⚔ 14`,
-  `⚔ 5×3`, `🛡 12`, `⬆ STR +2`, `⬇ Weak`, `⚠ CHARGING`. The number shown
+  `⚔ 5×3`, `🛡 BLOCK 12`, `⬆ STR +2`, `⬇ Weak`, `⚠ CHARGING`. The number shown
   is the number that lands, locked at End Turn.
 - **Three archetypes, 38 draftable cards.** **Wave** hits many times and
   applies **Soaked** (+50% damage taken). **Reef** stacks Block and

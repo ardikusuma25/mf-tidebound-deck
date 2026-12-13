@@ -77,7 +77,6 @@
     for (let f = 0; f < 15; f++) {
       TB.label(ctx, String(f + 1), 96, 724 - f * 40, 15, 'rgba(207,232,245,0.75)', 'center', 800);
     }
-    TB.label(ctx, 'ISLAND', 96, 96, 13, 'rgba(207,232,245,0.75)', 'center', 800);
 
     // legend + run summary panel
     TB.rr(ctx, 985, 150, 270, 430, 18);

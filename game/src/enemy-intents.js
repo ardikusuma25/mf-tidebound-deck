@@ -88,7 +88,7 @@
       const d = intentDamage(e, state);
       return '⚔ ' + d + (it.hits > 1 ? '×' + it.hits : '');
     }
-    if (it.k === 'defend') return '🛡 ' + it.block;
+    if (it.k === 'defend') return '🛡 BLOCK ' + it.block;
     if (it.k === 'buff') return '⬆ STR +' + it.str;
     if (it.k === 'debuff') return '⬇ ' + [it.weak ? 'Weak ' + it.weak : '', it.exposed ? 'Exposed ' + it.exposed : ''].filter(Boolean).join(' + ');
     if (it.k === 'charge') return '⚠ CHARGING';
